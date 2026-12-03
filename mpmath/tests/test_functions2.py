@@ -2652,3 +2652,18 @@ def test_hypsum_directed_rounding():
     mp.rounding = 'n'
     assert r1 < r2
     assert r1 == hyp0f1(1, 1)
+
+def test_bessel_infinite_argument():
+    for n in [0, 1, 2, -1, 0.5, mpf(3)]:
+        assert besselj(n, inf) == 0
+        assert besselj(n, -inf) == 0
+        assert bessely(n, inf) == 0
+        assert bessely(n, -inf) == 0
+        assert besseli(n, inf) == inf
+    assert besseli(0, -inf) == inf
+    assert besseli(1, -inf) == -inf
+    assert besseli(2, -inf) == inf
+    assert besseli(-1, -inf) == -inf
+    assert isnan(besseli(0.5, -inf))
+    assert besselj(0, mpc(inf, 0)) == 0
+    assert besseli(0, mpc(inf, 0)) == inf

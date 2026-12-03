@@ -28,6 +28,9 @@ def besselj(ctx, n, z, derivative=0, *, eliminate=True, eliminate_all=False,
     if n_isint and n < 0:
         return (-1)**n * ctx.besselj(-n, z, derivative, **kwargs)
     z = ctx.convert(z)
+    if not derivative and ctx.isinf(z) and not ctx.im(z) and not ctx.im(n):
+        # J_n(+/-inf) = 0, because |J_n(x)| = O(1/sqrt(|x|))
+        return ctx.zero
     M = ctx.mag(z)
     if derivative:
         d = ctx.convert(derivative)
@@ -109,6 +112,14 @@ def besseli(ctx, n, z, derivative=0, *, eliminate=True, eliminate_all=False,
             return 0*(n+z)
         else:
             return ctx.inf+(n+z)
+    if not derivative and ctx.isinf(z) and not ctx.im(z) and not ctx.im(n):
+        if ctx.re(z) > 0:
+            return ctx.inf
+        # I_n(-x) = exp(i*pi*n)*I_n(x), which is a real infinity of
+        # sign (-1)**n only for integer n
+        if ctx.isint(n):
+            return ctx.ninf if int(ctx.re(n)) % 2 else ctx.inf
+        return ctx.nan
     M = ctx.mag(z)
     if derivative:
         d = ctx.convert(derivative)
